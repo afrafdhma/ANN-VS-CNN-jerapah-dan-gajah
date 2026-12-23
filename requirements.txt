@@ -1,0 +1,9 @@
+tensorflow==2.16.2
+keras==3.8.0
+fiftyone==1.4.1
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+pillow==10.4.0
+matplotlib==3.9.4
+scikit-learn==1.5.2
+tqdm==4.67.1

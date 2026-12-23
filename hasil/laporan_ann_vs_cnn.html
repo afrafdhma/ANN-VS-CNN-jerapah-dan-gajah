@@ -1,0 +1,31 @@
+<!doctype html><html lang="id"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ANN vs CNN · Jerapah dan Gajah</title>
+<style>body{font:16px/1.55 system-ui;color:#243141;max-width:1120px;margin:auto;padding:24px}
+h1,h2{color:#48335f}img{max-width:100%;height:auto}table{border-collapse:collapse}
+td,th{padding:7px 12px;border-bottom:1px solid #ccd3dc;text-align:right}th:first-child{text-align:left}
+.scroll{overflow:auto}figure{margin:1rem 0}</style><main>
+<h1>Jerapah atau gajah? Perbandingan ANN dan CNN</h1>
+<h2>Dataset</h2><p>COCO 2017 (split sumber validation) melalui FiftyOne. Setiap foto menyumbang satu potongan objek
+terbesar yang berlabel target dan bukan kerumunan. Foto dengan anotasi kedua hewan dibuang.
+Kedua sisi kotak minimal 24 piksel. Masukan RGB 96×96 dinormalisasi ke 0–1.</p>
+<table><tr><th>Bagian</th><th>Jerapah</th><th>Gajah</th><th>Total foto</th></tr><tr><th>Latih</th><td>42</td><td>42</td><td>84</td></tr><tr><th>Validasi</th><td>9</td><td>9</td><td>18</td></tr><tr><th>Uji</th><td>9</td><td>9</td><td>18</td></tr></table>
+<p>Pembagian per kelas menargetkan 70% latih, 15% validasi, dan 15% uji dengan pembulatan ke jumlah foto utuh.</p>
+<h2>Model dan pelatihan</h2><p><b>ANN</b> · Flatten → Dense 128 → Dense 64 → Softmax 2.</p>
+<p><b>CNN</b> · Tiga blok konvolusi 3×3 (16, 32, 64 filter), masing-masing diikuti max pooling 2×2.
+Global average pooling → Dense 64 → Softmax 2.</p>
+<p>Aktivasi hidden ReLU, Adam (0,001), batch 32, seed 42. Balik horizontal acak hanya saat latih.
+Early stopping memilih bobot dengan loss validasi terendah, patience 3 epoch.</p>
+<h2>Hasil uji</h2><div class="scroll"><table><tr><th>Model</th><th>Akurasi</th><th>Precision</th>
+<th>Recall</th><th>F1-score</th><th>Parameter</th><th>Latih (s)</th><th>Prediksi (ms/gambar)</th>
+<th>Epoch</th></tr><tr><th>ANN</th><td>50.00%</td><td>25.00%</td><td>50.00%</td><td>33.33%</td><td>3,547,458</td><td>6.89</td><td>2.761</td><td>3</td></tr><tr><th>CNN</th><td>50.00%</td><td>25.00%</td><td>50.00%</td><td>33.33%</td><td>27,874</td><td>4.92</td><td>3.482</td><td>3</td></tr></table></div><p>Precision, recall dan F1 adalah rata-rata makro dua kelas.
+Latensi adalah rata-rata inferensi CPU satu per satu setelah pemanasan, dengan gambar sudah di memori.</p>
+<h2>Kurva pembelajaran</h2><img src="kurva.png" alt="Akurasi dan loss latih serta validasi">
+<h2>Confusion matrix</h2><img src="confusion_matrix.png" alt="Jumlah prediksi tiap pasangan kelas">
+<h2>Contoh uji</h2><p>Keterangan gambar menunjukkan label asli → prediksi serta skor softmax.</p>
+<img src="contoh.png" alt="Contoh prediksi benar dan salah kedua model">
+<h2>Alur jaringan pada foto uji yang sama</h2><p>Node mewakili sebagian unit atau kanal.</p>
+<figure><img src="jaringan_ann.png" alt="Diagram prediksi ANN"></figure>
+<figure><img src="jaringan_cnn.png" alt="Diagram prediksi CNN"></figure>
+<h2>Kesimpulan</h2><p>Pada 18 foto uji, kedua model mencapai akurasi yang sama (50.00%).
+F1 makro ANN 33.33% dan CNN 33.33%. Waktu latih masing-masing
+6.89 dan 4.92 detik. Hasil berlaku untuk sampel, seed, dan CPU pada percobaan ini.</p></main></html>
